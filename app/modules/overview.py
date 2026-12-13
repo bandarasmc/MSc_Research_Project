@@ -2,26 +2,36 @@
 
 import streamlit as st
 import plotly.express as px
+import pandas as pd
 
 
 def render_overview(filtered, start_year, end_year):
 
 
-    st.header("Research Overview")
+    st.header("Project Overview")
 
     st.markdown("""
-    This research investigates district-level spatiotemporal
-    patterns in reported leptospirosis cases in Sri Lanka.
 
-    The study combines disease surveillance data with
-    environmental and demographic variables to explore
-    patterns that may support district-level forecasting.
+    This research project aims to develop an interpretable spatiotemporal forecasting 
+    approach using a Spatial-Temporal Graph Convolutional Network (STGCN).
+    The study focusses on spatial and temporal patterns of 
+    reported leptospirosis cases across districts in Sri Lanka 
+    using district-level disease surveillance data covering the period from 2008 to 2024.
+    Also this study integrates reported case counts with environmental and demographic variables 
+    to explore trends and thereby forecast the future incidences.
 
-    The proposed modelling approach uses a Spatial-Temporal
-    Graph Convolutional Network (STGCN), with districts
-    represented as nodes and spatial relationships represented
-    through a district adjacency graph.
-    """)
+    The Districts are represented as nodes in a spatial graph, 
+    with inter-district relationships encoded through an adjacency matrix. 
+    By incorporating spatial dependencies and temporal patterns, 
+    the proposed approach seeks to support district-level forecasting 
+    and improve the understanding of leptospirosis dynamics across Sri Lanka.
+
+    The dashboard provides an interactive interface for exploring the study data, 
+    examining district-level distributions, analysing temporal trends, 
+    investigating environmental patterns, and presenting the progress of the 
+    proposed forecasting and explainability components.
+
+""")
 
     st.info(
         "Use the sidebar to explore different study periods "
@@ -66,67 +76,61 @@ def render_overview(filtered, start_year, end_year):
         "incidence rates. All metrics reflect the selected filters."
     )
 
-    # ---------------------------------------
-    # 2. STUDY COVERAGE
-    # ---------------------------------------
+
+# ---------------------------------------
+# 2. DESCRIPTION OF THE DATA PROFILE
+# ---------------------------------------
     st.divider()
-    st.subheader("Study Coverage and Data Profile")
+    st.subheader("Description of the Data Profile")
 
-    col1, col2 = st.columns(2)
+    expected_variables = {
+        "Disease surveillance": ["Cases"],
+        "Climate": [
+            "Precipitation_mm",
+            "Temp_Min_C",
+            "Temp_Max_C",
+            "Soil_Moisture_0_7cm"
+        ],
+        "Demographic": ["Population"],
+        "Agricultural": [
+            "MRiceArea",
+            "MRiceYield",
+            "SRiceArea",
+            "SRiceYield"
+        ]
+    }
 
-    with col1:
-        st.markdown("**Study coverage**")
+    data_sources = {
+        "Disease surveillance": "Epidemiology Department of Sri Lanka",
+        "Climate": "Open-Meteo Climate Data API",
+        "Demographic": "Department of Census and Statistics",
+        "Agricultural": "Department of Census and Statistics"
+    }
 
-        st.write(
-            f"Selected period: {start_year}–{end_year}"
-        )
+    # Build the data profile table
+    profile_rows = []
 
-        st.write(
-            f"First observation: "
-            f"{filtered['Date'].min():%B %Y}"
-        )
+    for domain, variables in expected_variables.items():
+        available = [
+            variable for variable in variables
+            if variable in filtered.columns
+        ]
 
-        st.write(
-            f"Last observation: "
-            f"{filtered['Date'].max():%B %Y}"
-        )
+        if available:
+            profile_rows.append({
+                "Data Domain": domain,
+                "Variables": ", ".join(available),
+                "Data Source": data_sources[domain]
+            })
 
-        st.write(
-            f"Districts represented in selection: "
-            f"{number_districts}"
-        )
+    profile_df = pd.DataFrame(profile_rows)
 
-    with col2:
-        st.markdown("**Data domains**")
+    st.dataframe(
+        profile_df,
+        use_container_width=True,
+        hide_index=True
+    )
 
-        expected_variables = {
-            "Disease surveillance": ["Cases"],
-            "Climate": [
-                "Precipitation_mm",
-                "Temp_Min_C",
-                "Temp_Max_C",
-                "Soil_Moisture_0_7cm"
-            ],
-            "Demographic": ["Population"],
-            "Agricultural": [
-                "MRiceArea",
-                "MRiceYield",
-                "SRiceArea",
-                "SRiceYield"
-            ]
-        }
-
-        for domain, variables in expected_variables.items():
-            available = [
-                variable for variable in variables
-                if variable in filtered.columns
-            ]
-
-            if available:
-                st.write(
-                    f"**{domain}:** "
-                    + ", ".join(available)
-                )
 
     # ---------------------------------------
     # 3. AUTOMATICALLY CALCULATED FINDINGS
@@ -223,48 +227,4 @@ def render_overview(filtered, start_year, end_year):
             use_container_width=True
         )
 
-    # ---------------------------------------
-    # 5. RESEARCH OBJECTIVES
-    # ---------------------------------------
-    st.divider()
-    st.subheader("Research Objectives")
-
-    st.markdown("""
-    1. **Spatiotemporal analysis:** Characterize variation
-       in reported leptospirosis cases across districts and time.
-
-    2. **Environmental analysis:** Explore relationships
-       between disease patterns and available climate,
-       soil-moisture and demographic variables.
-
-    3. **Forecasting:** Develop and evaluate a district-level
-       STGCN forecasting model against an appropriate baseline.
-
-    4. **Interpretability:** Examine the contribution of
-       relevant inputs and spatial-temporal patterns after
-       model validation.
-    """)
-
-    # ---------------------------------------
-    # 6. RESEARCH PROGRESS
-    # ---------------------------------------
-    st.divider()
-    st.subheader("Research Development Progress")
-
-    progress = [
-        ("Data consolidation and preprocessing", "Completed"),
-        ("Exploratory data analysis", "Completed"),
-        ("Interactive dashboard", "In progress"),
-        ("Spatial adjacency graph", "Planned / in progress"),
-        ("Baseline forecasting", "Planned / in progress"),
-        ("STGCN training and evaluation", "Planned"),
-        ("Model interpretation", "Planned")
-    ]
-
-    for task, status in progress:
-        st.write(f"**{task}:** {status}")
-
-    st.caption(
-        "Update the progress labels to reflect the actual "
-        "status of your research before the review meeting."
-    )
+   

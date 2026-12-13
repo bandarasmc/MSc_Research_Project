@@ -1,7 +1,6 @@
 
 import json
 from pathlib import Path
-
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -11,11 +10,6 @@ def render_district_surveillance(filtered, start_year, end_year):
 
     st.title("District Surveillance")
 
-    st.write(
-        f"Explore reported leptospirosis cases across Sri Lanka "
-        f"from {start_year} to {end_year}."
-    )
-
     if filtered.empty:
         st.warning("No records are available for the selected years.")
         return
@@ -24,7 +18,11 @@ def render_district_surveillance(filtered, start_year, end_year):
     # 1. PAGE-LEVEL DISTRICT SELECTION
     # ==========================================
 
-    districts = sorted(filtered["District"].dropna().unique())
+    
+    districts = [
+        "All districts",
+        *sorted(filtered["District"].dropna().unique().tolist())
+    ]
 
     selected_district = st.selectbox(
         "Select district to explore",
@@ -32,10 +30,21 @@ def render_district_surveillance(filtered, start_year, end_year):
         key="surveillance_district"
     )
 
-    # Data for the selected district
-    district_data = filtered.loc[
-        filtered["District"] == selected_district
-    ].copy()
+    if selected_district == "All districts":
+        district_data = filtered.copy()
+        scope_label = "All districts"
+    else:
+        district_data = filtered.loc[
+            filtered["District"] == selected_district
+        ].copy()
+        scope_label = selected_district
+
+    if district_data.empty:
+        st.warning("No records match this selection.")
+        return
+
+
+ 
 
     # ==========================================
     # 2. SELECTED-DISTRICT SUMMARY STATISTICS
@@ -187,7 +196,53 @@ def render_district_surveillance(filtered, start_year, end_year):
     )
 
     # ==========================================
-    # 5. FULL SRI LANKA DISTRICT MAP
+    # 5. YEAR-MONTH HEATMAP
+    # ==========================================
+
+    st.divider()
+    st.subheader("Year-Month Heatmap")
+
+
+
+    heatmap_data = district_data.pivot_table(
+        index="Year",
+        columns="Month",
+        values="Cases",
+        aggfunc="sum"
+    )
+
+    month_names = [
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    ]
+
+    heatmap_data = heatmap_data.reindex(
+        index=sorted(district_data["Year"].unique()),
+        columns=range(1, 13)
+    )
+
+    heatmap_data.columns = month_names
+
+    fig_heatmap = px.imshow(
+        heatmap_data,
+        aspect="auto",
+        color_continuous_scale="YlOrRd",
+        labels={
+            "x": "Month",
+            "y": "Year",
+            "color": "Reported cases"
+        },
+        title=f"Reported cases by year and month — {scope_label}"
+    )
+
+    st.plotly_chart(
+        fig_heatmap,
+        use_container_width=True
+    )
+
+    # ==========================================
+    # 6. FULL SRI LANKA DISTRICT MAP
     # ==========================================
 
     st.divider()
@@ -330,3 +385,5 @@ def render_district_surveillance(filtered, start_year, end_year):
         "the selected year range. Selecting a district above "
         "does not filter the map."
     )
+
+

@@ -106,12 +106,12 @@ st.caption(
     "Approach for District-Level Forecasting"
 )
 
-st.markdown(
-    """
-    Explore the temporal, spatial and environmental patterns
-    of reported leptospirosis cases in Sri Lanka.
-    """
-)
+# st.markdown(
+#     """
+#     Explore the temporal, spatial and environmental patterns
+#     of reported leptospirosis cases in Sri Lanka.
+#     """
+# )
 
 
 # ==================================================
@@ -145,7 +145,7 @@ page = st.sidebar.radio(
     [
         "Overview",
         "District Surveillance",
-        "Temporal Analysis",
+        # "Temporal Analysis",
         "Climate Analysis",
         "Forecasting",
         "Spatial Graph & Explainability"
@@ -251,19 +251,18 @@ elif page == "District Surveillance":
     )
 
 
-elif page == "Temporal Analysis":
+# elif page == "Temporal Analysis":
 
-    st.header("Temporal Analysis")
-
-    render_temporal_analysis(
-        filtered=filtered,
-        start_year=start_year,
-        end_year=end_year
-    )
+    
+#     render_temporal_analysis(
+#         filtered=filtered,
+#         start_year=start_year,
+#         end_year=end_year
+#     )
 
 elif page == "Climate Analysis":
 
-    st.header("Climate and Environmental Analysis")
+   
 
     render_climate_analysis(
         filtered=filtered,

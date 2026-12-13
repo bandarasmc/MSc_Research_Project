@@ -8,12 +8,6 @@ def render_temporal_analysis(filtered, start_year, end_year):
 
     st.title("Temporal Analysis")
 
-    st.write(
-        f"Explore monthly, seasonal and annual patterns in "
-        f"reported leptospirosis cases from {start_year} to "
-        f"{end_year}."
-    )
-
     if filtered.empty:
         st.warning("No records are available for this period.")
         return
